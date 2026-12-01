@@ -32,6 +32,7 @@
       <input id="link" name="link" type="url" placeholder="https://…">
 
       <button type="submit" disabled>Enregistrer</button>
+      <button id="cancel-edit" type="button" hidden>Annuler</button>
       <p class="feedback" role="status"></p>
     </form>
 
@@ -44,5 +45,13 @@
       <ul class="cards" aria-label="Liste des fiches" hidden></ul>
     </section>
   </main>
+  <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-message">
+    <h2 id="delete-title">Supprimer la fiche ?</h2>
+    <p id="delete-message"></p>
+    <form method="dialog">
+      <button value="cancel" autofocus>Annuler</button>
+      <button value="delete">Supprimer</button>
+    </form>
+  </dialog>
 </body>
 </html>

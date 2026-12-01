@@ -1,7 +1,11 @@
-const form = document.querySelector("form");
+const form = document.querySelector("main form");
 const titleInput = document.querySelector("#title");
 const linkInput = document.querySelector("#link");
 const saveButton = form.querySelector('button[type="submit"]');
+const formTitle = document.querySelector("#form-title");
+const cancelEditButton = document.querySelector("#cancel-edit");
+const deleteDialog = document.querySelector("#delete-dialog");
+const deleteMessage = document.querySelector("#delete-message");
 const feedback = document.querySelector(".feedback");
 const viewButtons = document.querySelectorAll("[data-view]");
 const emptyMessage = document.querySelector(".empty");
@@ -10,6 +14,8 @@ const cardKeyPrefix = "card:";
 const cards = new Map();
 let activeView = "pending";
 let listMessage = "Chargement des fiches…";
+let editingId = null;
+let deletingId = null;
 
 const emptyMessages = {
   pending: "Aucune fiche à traiter.",
@@ -62,8 +68,111 @@ function createCardElement(card) {
     link.rel = "noopener noreferrer";
     item.append(link);
   }
+
+  const actions = document.createElement("div");
+  actions.className = "card-actions";
+  const nextStatus = card.status === "pending" ? "done" : "pending";
+  actions.append(
+    createAction("Modifier", () => startEdit(card)),
+    createAction(nextStatus === "done" ? "Marquer comme traitée" : "Remettre à traiter",
+      () => moveCard(card, nextStatus)),
+    createAction("Supprimer", () => confirmDeletion(card))
+  );
+  item.append(actions);
   return item;
 }
+
+function createAction(label, action) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  button.addEventListener("click", () => {
+    if (!saveButton.disabled) return action();
+  });
+  return button;
+}
+
+function clearValidation() {
+  titleInput.setCustomValidity("");
+  linkInput.setCustomValidity("");
+  feedback.textContent = "";
+}
+
+function startEdit(card) {
+  if (editingId === card.id) {
+    titleInput.focus();
+    return;
+  }
+  editingId = card.id;
+  formTitle.textContent = "Modifier la fiche";
+  cancelEditButton.hidden = false;
+  for (const field of ["title", "type", "note", "link"]) {
+    form.elements.namedItem(field).value = card[field];
+  }
+  clearValidation();
+  titleInput.focus();
+}
+
+function resetForm() {
+  editingId = null;
+  form.reset();
+  clearValidation();
+  formTitle.textContent = "Nouvelle fiche";
+  cancelEditButton.hidden = true;
+}
+
+async function saveCard(card) {
+  await chrome.storage.local.set({ [cardKeyPrefix + card.id]: card });
+  cards.set(card.id, card);
+}
+
+async function runMutation(action, errorMessage) {
+  saveButton.disabled = true;
+  cancelEditButton.disabled = true;
+  try {
+    await action();
+  } catch {
+    feedback.textContent = errorMessage;
+  } finally {
+    saveButton.disabled = false;
+    cancelEditButton.disabled = false;
+  }
+}
+
+function focusActiveView() {
+  document.querySelector('[data-view][aria-pressed="true"]').focus();
+}
+
+function moveCard(card, status) {
+  return runMutation(async () => {
+    await saveCard({ ...card, status });
+    renderCards();
+    focusActiveView();
+    feedback.textContent = status === "done" ? "Fiche marquée comme traitée." : "Fiche remise dans À traiter.";
+  }, "Impossible de déplacer la fiche. Réessaie.");
+}
+
+function confirmDeletion(card) {
+  deletingId = card.id;
+  deleteMessage.textContent = `La fiche « ${card.title} » sera supprimée définitivement.`;
+  deleteDialog.returnValue = "";
+  deleteDialog.showModal();
+}
+
+deleteDialog.addEventListener("close", () => {
+  const id = deletingId;
+  deletingId = null;
+  if (!id || deleteDialog.returnValue !== "delete" || saveButton.disabled) return;
+
+  return runMutation(async () => {
+    await chrome.storage.local.remove(cardKeyPrefix + id);
+    cards.delete(id);
+    if (editingId === id) resetForm();
+    renderCards();
+    focusActiveView();
+    feedback.textContent = "Fiche supprimée.";
+  }, "Impossible de supprimer la fiche. Réessaie.");
+});
 
 function isWebLink(value) {
   const url = URL.canParse(value) && new URL(value);
@@ -84,10 +193,10 @@ async function loadCards() {
   renderCards();
 }
 
-form.addEventListener("input", () => {
-  titleInput.setCustomValidity("");
-  linkInput.setCustomValidity("");
-  feedback.textContent = "";
+form.addEventListener("input", clearValidation);
+cancelEditButton.addEventListener("click", () => {
+  resetForm();
+  titleInput.focus();
 });
 
 form.addEventListener("submit", async event => {
@@ -108,28 +217,25 @@ form.addEventListener("submit", async event => {
     return;
   }
 
+  const existingCard = cards.get(editingId);
   const card = {
-    id: crypto.randomUUID(),
-    createdAt: Date.now(),
-    status: "pending",
+    ...(existingCard || {
+      id: crypto.randomUUID(),
+      createdAt: Date.now(),
+      status: "pending"
+    }),
     title,
     type: fields.get("type"),
     note: fields.get("note").trim(),
     link
   };
 
-  saveButton.disabled = true;
-  try {
-    await chrome.storage.local.set({ [cardKeyPrefix + card.id]: card });
-    cards.set(card.id, card);
-    form.reset();
-    showView("pending");
-    feedback.textContent = "Fiche enregistrée.";
-  } catch {
-    feedback.textContent = "Impossible d’enregistrer la fiche. Réessaie.";
-  } finally {
-    saveButton.disabled = false;
-  }
+  await runMutation(async () => {
+    await saveCard(card);
+    resetForm();
+    showView(card.status);
+    feedback.textContent = existingCard ? "Modifications enregistrées." : "Fiche enregistrée.";
+  }, "Impossible d’enregistrer la fiche. Réessaie.");
 });
 
 loadCards();

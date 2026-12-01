@@ -76,3 +76,16 @@ button:disabled { background: #e7ece8; color: #56665d; cursor: default; }
 .cards h3, .cards p { margin: 0 0 4px; }
 .cards a { color: #235d46; }
 .card-note { white-space: pre-wrap; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.card-actions button { padding: 4px 8px; font-size: 12px; }
+
+dialog {
+  width: min(310px, calc(100vw - 32px));
+  border: 1px solid #aebdb4;
+  border-radius: 12px;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+dialog::backdrop { background: rgb(32 43 40 / 45%); }
+dialog form { padding: 0; border: 0; }
