@@ -38,6 +38,7 @@ input, select, textarea {
 }
 
 textarea { resize: vertical; }
+#capture-page { margin-bottom: 10px; }
 
 button {
   padding: 6px 12px;

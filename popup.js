@@ -1,6 +1,7 @@
 const form = document.querySelector("main form");
 const titleInput = document.querySelector("#title");
 const linkInput = document.querySelector("#link");
+const captureButton = document.querySelector("#capture-page");
 const saveButton = form.querySelector('button[type="submit"]');
 const formTitle = document.querySelector("#form-title");
 const cancelEditButton = document.querySelector("#cancel-edit");
@@ -12,7 +13,6 @@ const searchInput = document.querySelector("#search");
 const typeFilter = document.querySelector("#type-filter");
 const emptyMessage = document.querySelector(".empty");
 const cardList = document.querySelector(".cards");
-const cardKeyPrefix = "card:";
 const cards = new Map();
 let activeView = "pending";
 let listMessage = "Chargement des fiches…";
@@ -119,6 +119,7 @@ function startEdit(card) {
   }
   editingId = card.id;
   formTitle.textContent = "Modifier la fiche";
+  captureButton.hidden = true;
   cancelEditButton.hidden = false;
   for (const field of ["title", "type", "note", "link"]) {
     form.elements.namedItem(field).value = card[field];
@@ -132,11 +133,12 @@ function resetForm() {
   form.reset();
   clearValidation();
   formTitle.textContent = "Nouvelle fiche";
+  captureButton.hidden = false;
   cancelEditButton.hidden = true;
 }
 
 async function saveCard(card) {
-  await chrome.storage.local.set({ [cardKeyPrefix + card.id]: card });
+  await writeCard(card);
   cards.set(card.id, card);
 }
 
@@ -188,11 +190,6 @@ deleteDialog.addEventListener("close", () => {
   }, "Impossible de supprimer la fiche. Réessaie.");
 });
 
-function isWebLink(value) {
-  const url = URL.canParse(value) && new URL(value);
-  return url.protocol === "https:" || url.protocol === "http:";
-}
-
 async function loadCards() {
   try {
     const entries = await chrome.storage.local.get(null);
@@ -208,6 +205,26 @@ async function loadCards() {
 }
 
 form.addEventListener("input", clearValidation);
+captureButton.addEventListener("click", async () => {
+  captureButton.disabled = true;
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (editingId !== null) return;
+    if (!isWebLink(tab?.url)) {
+      feedback.textContent = "Ouvre une page Web en HTTP ou HTTPS pour la capturer.";
+      return;
+    }
+
+    titleInput.value = tab.title?.trim() || tab.url;
+    linkInput.value = tab.url;
+    clearValidation();
+    titleInput.focus();
+  } catch {
+    feedback.textContent = "Impossible de capturer la page. Réessaie.";
+  } finally {
+    captureButton.disabled = false;
+  }
+});
 cancelEditButton.addEventListener("click", () => {
   resetForm();
   titleInput.focus();
@@ -232,17 +249,13 @@ form.addEventListener("submit", async event => {
   }
 
   const existingCard = cards.get(editingId);
-  const card = {
-    ...(existingCard || {
-      id: crypto.randomUUID(),
-      createdAt: Date.now(),
-      status: "pending"
-    }),
+  const details = {
     title,
     type: fields.get("type"),
     note: fields.get("note").trim(),
     link
   };
+  const card = existingCard ? { ...existingCard, ...details } : newCard(details);
 
   await runMutation(async () => {
     await saveCard(card);
