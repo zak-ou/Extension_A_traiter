@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>À traiter</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>À traiter</h1>
+
+    <form aria-labelledby="form-title">
+      <h2 id="form-title">Nouvelle fiche</h2>
+      <label for="title">Titre (obligatoire)</label>
+      <input id="title" name="title" required placeholder="Comprendre les webhooks">
+
+      <label for="type">Type</label>
+      <select id="type" name="type">
+        <option>Notion</option>
+        <option>Bug</option>
+        <option>Lien</option>
+        <option>Idée</option>
+        <option selected>Autre</option>
+      </select>
+
+      <label for="note">Note (facultative)</label>
+      <textarea id="note" name="note" rows="3"></textarea>
+
+      <label for="link">Lien (facultatif)</label>
+      <input id="link" name="link" type="url" placeholder="https://…">
+
+      <button type="submit" disabled aria-describedby="save-help">Enregistrer</button>
+      <p class="hint" id="save-help">L’enregistrement sera disponible à l’étape 2.</p>
+    </form>
+
+    <section aria-label="Fiches">
+      <div class="view-switch" role="group" aria-label="Statut des fiches">
+        <button type="button" aria-pressed="true" data-view="pending">À traiter</button>
+        <button type="button" aria-pressed="false" data-view="done">Traité</button>
+      </div>
+      <p class="empty" role="status">Aucune fiche à traiter.</p>
+    </section>
+  </main>
+</body>
+</html>

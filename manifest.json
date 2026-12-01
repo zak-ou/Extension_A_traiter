@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "À traiter",
+  "version": "0.1.0",
+  "description": "Un carnet pour retrouver ce que vous voulez traiter plus tard.",
+  "action": {
+    "default_title": "À traiter",
+    "default_popup": "popup.html"
+  }
+}
