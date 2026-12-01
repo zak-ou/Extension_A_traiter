@@ -57,6 +57,22 @@ button[aria-pressed="true"] {
 button:disabled { background: #e7ece8; color: #56665d; cursor: default; }
 :focus-visible { outline: 2px solid #235d46; outline-offset: 2px; }
 
-.hint { margin: 6px 0 0; font-size: 12px; }
+.feedback { margin: 6px 0 0; font-size: 12px; }
+.feedback:empty { margin: 0; }
 .view-switch { display: flex; gap: 8px; margin-top: 16px; }
 .empty { margin: 10px 0 0; }
+
+.cards { margin: 10px 0 0; padding: 0; list-style: none; }
+
+.cards li {
+  margin-bottom: 8px;
+  padding: 10px 14px;
+  border: 1px solid #d5dfd8;
+  border-radius: 8px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.cards h3, .cards p { margin: 0 0 4px; }
+.cards a { color: #235d46; }
+.card-note { white-space: pre-wrap; }
