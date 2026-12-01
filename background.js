@@ -1,6 +1,32 @@
 importScripts("card-storage.js");
 
 const selectionMenuId = "save-selection";
+let badgeRevision = 0;
+
+async function updateBadge() {
+  const revision = ++badgeRevision;
+  try {
+    const entries = await chrome.storage.local.get(null);
+    if (revision !== badgeRevision) return;
+
+    let pendingCount = 0;
+    for (const [key, card] of Object.entries(entries)) {
+      if (key.startsWith(cardKeyPrefix) && card && card.status !== "done") {
+        pendingCount++;
+      }
+    }
+
+    const text = pendingCount === 0 ? "" : pendingCount > 99 ? "99+" : String(pendingCount);
+    await chrome.action.setBadgeBackgroundColor({ color: "#235d46" });
+    await chrome.action.setBadgeTextColor({ color: "#ffffff" });
+    await chrome.action.setBadgeText({ text });
+    await chrome.action.setTitle({
+      title: pendingCount > 0 ? `À traiter (${pendingCount} en attente)` : "À traiter"
+    });
+  } catch (error) {
+    console.error("Impossible de mettre à jour le badge.", error);
+  }
+}
 
 async function saveSelectionCard({ title, note, link }) {
   const cleanNote = typeof note === "string" ? note.trim() : "";
@@ -27,6 +53,18 @@ chrome.runtime.onInstalled.addListener(() => {
       console.error("Impossible de créer le menu de capture.", chrome.runtime.lastError.message);
     }
   });
+  updateBadge();
+});
+
+chrome.runtime.onStartup.addListener(() => {
+  updateBadge();
+});
+
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName !== "local") return;
+  if (Object.keys(changes).some(key => key.startsWith(cardKeyPrefix))) {
+    updateBadge();
+  }
 });
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
@@ -59,3 +97,5 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   return true;
 });
+
+updateBadge();
