@@ -8,6 +8,8 @@ const deleteDialog = document.querySelector("#delete-dialog");
 const deleteMessage = document.querySelector("#delete-message");
 const feedback = document.querySelector(".feedback");
 const viewButtons = document.querySelectorAll("[data-view]");
+const searchInput = document.querySelector("#search");
+const typeFilter = document.querySelector("#type-filter");
 const emptyMessage = document.querySelector(".empty");
 const cardList = document.querySelector(".cards");
 const cardKeyPrefix = "card:";
@@ -25,6 +27,8 @@ const emptyMessages = {
 for (const button of viewButtons) {
   button.addEventListener("click", () => showView(button.dataset.view));
 }
+searchInput.addEventListener("input", renderCards);
+typeFilter.addEventListener("change", renderCards);
 
 function showView(view) {
   activeView = view;
@@ -34,14 +38,24 @@ function showView(view) {
   renderCards();
 }
 
+function normalizeSearch(value) {
+  return value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+}
+
 function renderCards() {
+  const query = normalizeSearch(searchInput.value.trim());
+  const type = typeFilter.value;
   const visibleCards = [...cards.values()]
     .filter(card => card.status === activeView)
+    .filter(card => !type || card.type === type)
+    .filter(card => !query || [card.title, card.note, card.link]
+      .some(value => normalizeSearch(value).includes(query)))
     .sort((first, second) => second.createdAt - first.createdAt);
 
   cardList.replaceChildren(...visibleCards.map(createCardElement));
   cardList.hidden = visibleCards.length === 0;
-  emptyMessage.textContent = cardList.hidden ? listMessage || emptyMessages[activeView] : "";
+  const noCards = query || type ? "Aucune fiche ne correspond aux filtres." : emptyMessages[activeView];
+  emptyMessage.textContent = cardList.hidden ? listMessage || noCards : "";
   emptyMessage.hidden = !cardList.hidden;
 }
 

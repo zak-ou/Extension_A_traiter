@@ -41,6 +41,23 @@
         <button type="button" aria-pressed="true" data-view="pending">À traiter</button>
         <button type="button" aria-pressed="false" data-view="done">Traité</button>
       </div>
+      <div class="filters" role="group" aria-label="Filtres des fiches">
+        <div>
+          <label for="search">Rechercher</label>
+          <input id="search" type="search" placeholder="Mot-clé">
+        </div>
+        <div>
+          <label for="type-filter">Filtrer par type</label>
+          <select id="type-filter">
+            <option value="">Tous les types</option>
+            <option>Notion</option>
+            <option>Bug</option>
+            <option>Lien</option>
+            <option>Idée</option>
+            <option>Autre</option>
+          </select>
+        </div>
+      </div>
       <p class="empty" role="status">Chargement des fiches…</p>
       <ul class="cards" aria-label="Liste des fiches" hidden></ul>
     </section>

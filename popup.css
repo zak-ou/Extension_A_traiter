@@ -60,6 +60,13 @@ button:disabled { background: #e7ece8; color: #56665d; cursor: default; }
 .feedback { margin: 6px 0 0; font-size: 12px; }
 .feedback:empty { margin: 0; }
 .view-switch { display: flex; gap: 8px; margin-top: 16px; }
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.filters input, .filters select { margin-bottom: 0; }
 .empty { margin: 10px 0 0; }
 
 .cards { margin: 10px 0 0; padding: 0; list-style: none; }
