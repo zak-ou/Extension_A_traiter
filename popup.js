@@ -1,4 +1,5 @@
-const form = document.querySelector("main form");
+const form = document.querySelector("#card-form");
+const toggleFormButton = document.querySelector("#toggle-form");
 const titleInput = document.querySelector("#title");
 const linkInput = document.querySelector("#link");
 const captureButton = document.querySelector("#capture-page");
@@ -9,6 +10,8 @@ const deleteDialog = document.querySelector("#delete-dialog");
 const deleteMessage = document.querySelector("#delete-message");
 const feedback = document.querySelector(".feedback");
 const viewButtons = document.querySelectorAll("[data-view]");
+const pendingCount = document.querySelector('[data-count="pending"]');
+const doneCount = document.querySelector('[data-count="done"]');
 const searchInput = document.querySelector("#search");
 const typeFilter = document.querySelector("#type-filter");
 const emptyMessage = document.querySelector(".empty");
@@ -30,6 +33,23 @@ for (const button of viewButtons) {
 searchInput.addEventListener("input", renderCards);
 typeFilter.addEventListener("change", renderCards);
 
+toggleFormButton.addEventListener("click", () => {
+  const shouldOpen = form.hidden;
+  if (shouldOpen) {
+    setFormOpen(true);
+    titleInput.focus();
+  } else {
+    resetForm({ close: true });
+  }
+});
+
+function setFormOpen(open) {
+  form.hidden = !open;
+  toggleFormButton.setAttribute("aria-expanded", String(open));
+  toggleFormButton.classList.toggle("is-open", open);
+  toggleFormButton.textContent = open ? "Fermer" : "+ Nouvelle fiche";
+}
+
 function showView(view) {
   activeView = view;
   for (const button of viewButtons) {
@@ -42,14 +62,27 @@ function normalizeSearch(value) {
   return value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 }
 
+function updateCounts() {
+  let pending = 0;
+  let done = 0;
+  for (const card of cards.values()) {
+    if (card.status === "done") done++;
+    else pending++;
+  }
+  pendingCount.textContent = String(pending);
+  doneCount.textContent = String(done);
+}
+
 function renderCards() {
+  updateCounts();
+
   const query = normalizeSearch(searchInput.value.trim());
   const type = typeFilter.value;
   const visibleCards = [...cards.values()]
     .filter(card => card.status === activeView)
     .filter(card => !type || card.type === type)
     .filter(card => !query || [card.title, card.note, card.link]
-      .some(value => normalizeSearch(value).includes(query)))
+      .some(value => normalizeSearch(value || "").includes(query)))
     .sort((first, second) => second.createdAt - first.createdAt);
 
   cardList.replaceChildren(...visibleCards.map(createCardElement));
@@ -61,11 +94,17 @@ function renderCards() {
 
 function createCardElement(card) {
   const item = document.createElement("li");
+
+  const header = document.createElement("div");
+  header.className = "card-head";
   const title = document.createElement("h3");
   title.textContent = card.title;
-  const type = document.createElement("p");
+  const type = document.createElement("span");
+  type.className = "type-badge";
+  type.dataset.type = card.type;
   type.textContent = card.type;
-  item.append(title, type);
+  header.append(title, type);
+  item.append(header);
 
   if (card.note) {
     const note = document.createElement("p");
@@ -76,8 +115,10 @@ function createCardElement(card) {
 
   if (card.link && isWebLink(card.link)) {
     const link = document.createElement("a");
+    link.className = "card-link";
     link.href = card.link;
     link.textContent = card.link;
+    link.title = card.link;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     item.append(link);
@@ -86,19 +127,24 @@ function createCardElement(card) {
   const actions = document.createElement("div");
   actions.className = "card-actions";
   const nextStatus = card.status === "pending" ? "done" : "pending";
-  actions.append(
-    createAction("Modifier", () => startEdit(card)),
-    createAction(nextStatus === "done" ? "Marquer comme traitée" : "Remettre à traiter",
-      () => moveCard(card, nextStatus)),
-    createAction("Supprimer", () => confirmDeletion(card))
+
+  const editButton = createAction("Modifier", () => startEdit(card));
+  const statusButton = createAction(
+    nextStatus === "done" ? "Marquer traitée" : "Remettre à traiter",
+    () => moveCard(card, nextStatus),
+    "action-status"
   );
+  const deleteButton = createAction("Supprimer", () => confirmDeletion(card), "action-delete");
+
+  actions.append(editButton, statusButton, deleteButton);
   item.append(actions);
   return item;
 }
 
-function createAction(label, action) {
+function createAction(label, action, className = "") {
   const button = document.createElement("button");
   button.type = "button";
+  if (className) button.className = className;
   button.textContent = label;
   button.addEventListener("click", () => {
     if (!saveButton.disabled) return action();
@@ -113,6 +159,7 @@ function clearValidation() {
 }
 
 function startEdit(card) {
+  setFormOpen(true);
   if (editingId === card.id) {
     titleInput.focus();
     return;
@@ -122,19 +169,21 @@ function startEdit(card) {
   captureButton.hidden = true;
   cancelEditButton.hidden = false;
   for (const field of ["title", "type", "note", "link"]) {
-    form.elements.namedItem(field).value = card[field];
+    form.elements.namedItem(field).value = card[field] || "";
   }
   clearValidation();
+  window.scrollTo({ top: 0, behavior: "smooth" });
   titleInput.focus();
 }
 
-function resetForm() {
+function resetForm({ close = false } = {}) {
   editingId = null;
   form.reset();
   clearValidation();
   formTitle.textContent = "Nouvelle fiche";
   captureButton.hidden = false;
   cancelEditButton.hidden = true;
+  if (close) setFormOpen(false);
 }
 
 async function saveCard(card) {
@@ -183,7 +232,7 @@ deleteDialog.addEventListener("close", () => {
   return runMutation(async () => {
     await chrome.storage.local.remove(cardKeyPrefix + id);
     cards.delete(id);
-    if (editingId === id) resetForm();
+    if (editingId === id) resetForm({ close: true });
     renderCards();
     focusActiveView();
     feedback.textContent = "Fiche supprimée.";
@@ -198,11 +247,28 @@ async function loadCards() {
     }
     listMessage = "";
     saveButton.disabled = false;
+    if (cards.size === 0) setFormOpen(true);
   } catch {
     listMessage = "Impossible de charger les fiches. Rouvre le popup pour réessayer.";
   }
   renderCards();
 }
+
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName !== "local") return;
+  let changed = false;
+  for (const [key, { newValue }] of Object.entries(changes)) {
+    if (!key.startsWith(cardKeyPrefix)) continue;
+    const id = key.slice(cardKeyPrefix.length);
+    if (newValue) {
+      cards.set(id, newValue);
+    } else {
+      cards.delete(id);
+    }
+    changed = true;
+  }
+  if (changed) renderCards();
+});
 
 form.addEventListener("input", clearValidation);
 captureButton.addEventListener("click", async () => {
@@ -225,9 +291,10 @@ captureButton.addEventListener("click", async () => {
     captureButton.disabled = false;
   }
 });
+
 cancelEditButton.addEventListener("click", () => {
-  resetForm();
-  titleInput.focus();
+  resetForm({ close: true });
+  toggleFormButton.focus();
 });
 
 form.addEventListener("submit", async event => {
@@ -259,7 +326,7 @@ form.addEventListener("submit", async event => {
 
   await runMutation(async () => {
     await saveCard(card);
-    resetForm();
+    resetForm({ close: true });
     showView(card.status);
     feedback.textContent = existingCard ? "Modifications enregistrées." : "Fiche enregistrée.";
   }, "Impossible d’enregistrer la fiche. Réessaie.");
