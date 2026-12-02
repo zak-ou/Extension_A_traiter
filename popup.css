@@ -1,19 +1,113 @@
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   --bg: #f3f6f2;
   --surface: #ffffff;
   --surface-subtle: #f8faf8;
+  --surface-input: #ffffff;
   --border: #d5dfd8;
   --border-strong: #b4c4ba;
+  --border-hover: #93a89b;
+  --divider: #eef2ef;
   --text: #1c2724;
+  --text-secondary: #36453f;
   --text-muted: #55665e;
   --accent: #235d46;
   --accent-hover: #1b4937;
+  --accent-text: #235d46;
   --accent-soft: #e6f1ec;
+  --accent-soft-hover: #d7e9e0;
+  --accent-border: #b8d5c6;
+  --accent-border-hover: #9ec0af;
+  --accent-ring: rgba(35, 93, 70, 0.14);
+  --feedback-text: #174331;
+  --switch-bg: #e9efea;
+  --switch-hover: rgba(255, 255, 255, 0.55);
+  --count-bg: rgba(35, 93, 70, 0.1);
+  --empty-bg: rgba(255, 255, 255, 0.65);
+  --disabled-bg: #e5ebe7;
+  --disabled-text: #6b7b73;
   --danger: #b91c1c;
+  --danger-hover: #991b1b;
+  --danger-text: #b91c1c;
   --danger-bg: #fef2f2;
   --danger-border: #fecaca;
+  --shadow-sm: 0 1px 3px rgba(24, 42, 34, 0.04);
+  --shadow-switch: 0 1px 3px rgba(24, 42, 34, 0.1);
+  --shadow-md: 0 2px 8px rgba(24, 42, 34, 0.05);
+  --shadow-lg: 0 12px 32px rgba(24, 42, 34, 0.2);
+  --backdrop: rgb(28 39 36 / 45%);
+  --badge-default-bg: #f1f5f9;
+  --badge-default-border: #cbd5e1;
+  --badge-default-text: #475569;
+  --badge-notion-bg: #eef4ff;
+  --badge-notion-border: #c7d9ff;
+  --badge-notion-text: #1d4ed8;
+  --badge-bug-bg: #fef2f2;
+  --badge-bug-border: #fecaca;
+  --badge-bug-text: #b91c1c;
+  --badge-lien-bg: #ecfdf5;
+  --badge-lien-border: #a7f3d0;
+  --badge-lien-text: #047857;
+  --badge-idee-bg: #fffbeb;
+  --badge-idee-border: #fde68a;
+  --badge-idee-text: #b45309;
   font: 13.5px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141917;
+    --surface: #1d2421;
+    --surface-subtle: #252e2a;
+    --surface-input: #171d1a;
+    --border: #2e3a34;
+    --border-strong: #3d4d45;
+    --border-hover: #53685d;
+    --divider: #29332e;
+    --text: #e7eeea;
+    --text-secondary: #c5d2cb;
+    --text-muted: #93a49b;
+    --accent: #2d7a5b;
+    --accent-hover: #368e6a;
+    --accent-text: #6fd3a7;
+    --accent-soft: rgba(54, 142, 106, 0.16);
+    --accent-soft-hover: rgba(54, 142, 106, 0.26);
+    --accent-border: rgba(111, 211, 167, 0.3);
+    --accent-border-hover: rgba(111, 211, 167, 0.45);
+    --accent-ring: rgba(111, 211, 167, 0.22);
+    --feedback-text: #a7f3d0;
+    --switch-bg: #19201d;
+    --switch-hover: rgba(255, 255, 255, 0.06);
+    --count-bg: rgba(255, 255, 255, 0.1);
+    --empty-bg: rgba(29, 36, 33, 0.7);
+    --disabled-bg: #262f2b;
+    --disabled-text: #74857c;
+    --danger: #dc2626;
+    --danger-hover: #b91c1c;
+    --danger-text: #fca5a5;
+    --danger-bg: rgba(220, 38, 38, 0.16);
+    --danger-border: rgba(248, 113, 113, 0.35);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+    --shadow-switch: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 2px 10px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+    --backdrop: rgb(0 0 0 / 62%);
+    --badge-default-bg: #27302c;
+    --badge-default-border: #3b4741;
+    --badge-default-text: #cbd5e1;
+    --badge-notion-bg: rgba(59, 130, 246, 0.16);
+    --badge-notion-border: rgba(96, 165, 250, 0.32);
+    --badge-notion-text: #93c5fd;
+    --badge-bug-bg: rgba(239, 68, 68, 0.16);
+    --badge-bug-border: rgba(248, 113, 113, 0.32);
+    --badge-bug-text: #fca5a5;
+    --badge-lien-bg: rgba(16, 185, 129, 0.16);
+    --badge-lien-border: rgba(52, 211, 153, 0.32);
+    --badge-lien-text: #6ee7b7;
+    --badge-idee-bg: rgba(245, 158, 11, 0.16);
+    --badge-idee-border: rgba(251, 191, 36, 0.32);
+    --badge-idee-text: #fcd34d;
+  }
 }
 
 * {
@@ -102,7 +196,7 @@ button {
 
 button:hover:not(:disabled) {
   background: var(--surface-subtle);
-  border-color: #93a89b;
+  border-color: var(--border-hover);
 }
 
 button.btn-primary {
@@ -130,16 +224,16 @@ button.btn-primary.is-open:hover:not(:disabled) {
 
 button.btn-ghost {
   padding: 4px 9px;
-  border-color: var(--border);
+  border-color: var(--accent-border);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 12px;
   font-weight: 600;
 }
 
 button.btn-ghost:hover:not(:disabled) {
-  background: #d7e9e0;
-  border-color: #9ec0af;
+  background: var(--accent-soft-hover);
+  border-color: var(--accent-border-hover);
 }
 
 button.btn-danger {
@@ -150,19 +244,19 @@ button.btn-danger {
 }
 
 button.btn-danger:hover:not(:disabled) {
-  background: #991b1b;
-  border-color: #991b1b;
+  background: var(--danger-hover);
+  border-color: var(--danger-hover);
 }
 
 button:disabled {
-  background: #e5ebe7;
+  background: var(--disabled-bg);
   border-color: var(--border);
-  color: #6b7b73;
+  color: var(--disabled-text);
   cursor: default;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 
@@ -170,10 +264,10 @@ button:disabled {
 .feedback {
   margin: 0;
   padding: 7px 10px;
-  border: 1px solid #b8d5c6;
+  border: 1px solid var(--accent-border);
   border-radius: 8px;
   background: var(--accent-soft);
-  color: #174331;
+  color: var(--feedback-text);
   font-size: 12.5px;
   font-weight: 500;
 }
@@ -191,7 +285,7 @@ button:disabled {
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
-  box-shadow: 0 2px 8px rgba(24, 42, 34, 0.05);
+  box-shadow: var(--shadow-md);
 }
 
 #card-form[hidden] {
@@ -231,16 +325,21 @@ textarea {
   padding: 6px 9px;
   border: 1px solid var(--border-strong);
   border-radius: 7px;
-  background: var(--surface);
+  background: var(--surface-input);
   color: var(--text);
   transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
 }
 
 input:focus,
 select:focus,
 textarea:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px rgba(35, 93, 70, 0.14);
+  border-color: var(--accent-text);
+  box-shadow: 0 0 0 2px var(--accent-ring);
   outline: none;
 }
 
@@ -276,7 +375,7 @@ textarea {
   padding: 3px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #e9efea;
+  background: var(--switch-bg);
 }
 
 .view-switch button {
@@ -294,14 +393,14 @@ textarea {
 }
 
 .view-switch button:hover:not([aria-pressed="true"]) {
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--switch-hover);
   color: var(--text);
 }
 
 .view-switch button[aria-pressed="true"] {
   background: var(--surface);
-  color: var(--accent);
-  box-shadow: 0 1px 3px rgba(24, 42, 34, 0.1);
+  color: var(--accent-text);
+  box-shadow: var(--shadow-switch);
 }
 
 .view-count {
@@ -312,7 +411,7 @@ textarea {
   height: 18px;
   padding: 0 6px;
   border-radius: 999px;
-  background: rgba(35, 93, 70, 0.1);
+  background: var(--count-bg);
   color: inherit;
   font-size: 11.5px;
   font-weight: 700;
@@ -334,7 +433,7 @@ textarea {
   padding: 20px 14px;
   border: 1px dashed var(--border-strong);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.65);
+  background: var(--empty-bg);
   color: var(--text-muted);
   text-align: center;
   font-size: 13px;
@@ -366,7 +465,7 @@ textarea {
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--surface);
-  box-shadow: 0 1px 3px rgba(24, 42, 34, 0.04);
+  box-shadow: var(--shadow-sm);
   overflow-wrap: anywhere;
 }
 
@@ -388,42 +487,42 @@ textarea {
 .type-badge {
   flex-shrink: 0;
   padding: 2px 8px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--badge-default-border);
   border-radius: 999px;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--badge-default-bg);
+  color: var(--badge-default-text);
   font-size: 11px;
   font-weight: 700;
   line-height: 1.4;
 }
 
 .type-badge[data-type="Notion"] {
-  border-color: #c7d9ff;
-  background: #eef4ff;
-  color: #1d4ed8;
+  border-color: var(--badge-notion-border);
+  background: var(--badge-notion-bg);
+  color: var(--badge-notion-text);
 }
 
 .type-badge[data-type="Bug"] {
-  border-color: #fecaca;
-  background: #fef2f2;
-  color: #b91c1c;
+  border-color: var(--badge-bug-border);
+  background: var(--badge-bug-bg);
+  color: var(--badge-bug-text);
 }
 
 .type-badge[data-type="Lien"] {
-  border-color: #a7f3d0;
-  background: #ecfdf5;
-  color: #047857;
+  border-color: var(--badge-lien-border);
+  background: var(--badge-lien-bg);
+  color: var(--badge-lien-text);
 }
 
 .type-badge[data-type="Idée"] {
-  border-color: #fde68a;
-  background: #fffbeb;
-  color: #b45309;
+  border-color: var(--badge-idee-border);
+  background: var(--badge-idee-bg);
+  color: var(--badge-idee-text);
 }
 
 .card-note {
   margin: 0;
-  color: #36453f;
+  color: var(--text-secondary);
   font-size: 12.5px;
   line-height: 1.45;
   white-space: pre-wrap;
@@ -431,7 +530,7 @@ textarea {
 
 .card-link {
   display: block;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 12px;
   text-decoration: none;
   white-space: nowrap;
@@ -449,7 +548,7 @@ textarea {
   gap: 6px;
   margin-top: 2px;
   padding-top: 7px;
-  border-top: 1px solid #eef2ef;
+  border-top: 1px solid var(--divider);
 }
 
 .card-actions button {
@@ -459,14 +558,14 @@ textarea {
 }
 
 .card-actions .action-status {
-  border-color: #b8d5c6;
+  border-color: var(--accent-border);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
 .card-actions .action-status:hover:not(:disabled) {
-  background: #d7e9e0;
+  background: var(--accent-soft-hover);
 }
 
 .card-actions .action-delete {
@@ -479,7 +578,7 @@ textarea {
 .card-actions .action-delete:hover:not(:disabled) {
   border-color: var(--danger-border);
   background: var(--danger-bg);
-  color: var(--danger);
+  color: var(--danger-text);
 }
 
 /* Delete confirmation dialog */
@@ -490,7 +589,7 @@ dialog {
   border-radius: 12px;
   color: inherit;
   background: var(--surface);
-  box-shadow: 0 12px 32px rgba(24, 42, 34, 0.2);
+  box-shadow: var(--shadow-lg);
   overflow-wrap: anywhere;
 }
 
@@ -505,7 +604,7 @@ dialog p {
 }
 
 dialog::backdrop {
-  background: rgb(28 39 36 / 45%);
+  background: var(--backdrop);
 }
 
 dialog form {

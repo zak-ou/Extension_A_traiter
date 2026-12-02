@@ -65,6 +65,16 @@
       .pill.error {
         background: #b91c1c;
       }
+      @media (prefers-color-scheme: dark) {
+        .pill {
+          border-color: rgba(167, 243, 208, 0.28);
+          background: #2b6e53;
+          box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), 0 1px 4px rgba(0, 0, 0, 0.3);
+        }
+        .pill:hover:not(:disabled) {
+          background: #348363;
+        }
+      }
       .pill svg {
         width: 14px;
         height: 14px;

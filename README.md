@@ -20,7 +20,7 @@ Extension Chrome (Manifest V3) permettant de garder un carnet personnel de liens
 | --- | --- |
 | `manifest.json` | Configuration Manifest V3, permissions (`storage`, `activeTab`, `contextMenus`) et déclaration du script de contenu. |
 | `popup.html` | Structure HTML du popup (barre supérieure, formulaire repliable, filtres, liste des fiches, dialogue de suppression). |
-| `popup.css` | Mise en page (`400px` de large), thème clair, badges par type et styles du formulaire et des cartes. |
+| `popup.css` | Mise en page (`400px` de large), thèmes clair et sombre automatiques (`prefers-color-scheme`), badges par type et styles du formulaire et des cartes. |
 | `popup.js` | Logique du popup : chargement/enregistrement, recherche, filtres, édition, changement de statut, suppression et synchronisation via `chrome.storage.onChanged`. |
 | `background.js` | Service worker : création du menu contextuel, réception des messages `save-selection` et mise à jour du badge de l'icône. |
 | `content.js` | Script injecté sur les pages Web pour afficher le bouton flottant `+ À traiter` lors d'une sélection de texte (isolé en Shadow DOM). |
