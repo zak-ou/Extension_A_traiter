@@ -17,7 +17,7 @@ async function updateBadge() {
     }
 
     const text = pendingCount === 0 ? "" : pendingCount > 99 ? "99+" : String(pendingCount);
-    await chrome.action.setBadgeBackgroundColor({ color: "#235d46" });
+    await chrome.action.setBadgeBackgroundColor({ color: "#1f883d" });
     await chrome.action.setBadgeTextColor({ color: "#ffffff" });
     await chrome.action.setBadgeText({ text });
     await chrome.action.setTitle({
