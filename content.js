@@ -31,27 +31,26 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 6px 12px;
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        border-radius: 999px;
-        background: #235d46;
+        padding: 5px 12px;
+        border: 1px solid rgba(31, 35, 40, 0.15);
+        border-radius: 6px;
+        background: #1f883d;
         color: #ffffff;
-        font: 600 12.5px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
-        letter-spacing: 0.01em;
-        box-shadow: 0 6px 18px rgba(16, 35, 27, 0.28), 0 1px 3px rgba(0, 0, 0, 0.15);
+        font: 600 12.5px/20px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+        box-shadow: 0 8px 24px rgba(140, 149, 159, 0.25), 0 1px 0 rgba(31, 35, 40, 0.08);
         cursor: pointer;
         pointer-events: auto;
         user-select: none;
         opacity: 0;
         transform: translateY(4px) scale(0.97);
-        transition: opacity 120ms ease, transform 120ms ease, background-color 120ms ease;
+        transition: opacity 100ms ease, transform 100ms ease, background-color 80ms ease;
       }
       .pill.visible {
         opacity: 1;
         transform: translateY(0) scale(1);
       }
       .pill:hover:not(:disabled) {
-        background: #1b4937;
+        background: #1a7f37;
       }
       .pill:active:not(:disabled) {
         transform: scale(0.97);
@@ -60,19 +59,25 @@
         cursor: default;
       }
       .pill.saved {
-        background: #197a4b;
+        background: #1a7f37;
       }
       .pill.error {
-        background: #b91c1c;
+        background: #cf222e;
       }
       @media (prefers-color-scheme: dark) {
         .pill {
-          border-color: rgba(167, 243, 208, 0.28);
-          background: #2b6e53;
-          box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), 0 1px 4px rgba(0, 0, 0, 0.3);
+          border-color: rgba(240, 246, 252, 0.15);
+          background: #238636;
+          box-shadow: 0 8px 24px #010409, 0 1px 3px rgba(0, 0, 0, 0.4);
         }
         .pill:hover:not(:disabled) {
-          background: #348363;
+          background: #2ea043;
+        }
+        .pill.saved {
+          background: #2ea043;
+        }
+        .pill.error {
+          background: #da3633;
         }
       }
       .pill svg {
