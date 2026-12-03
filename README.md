@@ -1,6 +1,28 @@
 # À traiter
 
-Extension Chrome (Manifest V3) permettant de garder un carnet personnel de liens, bugs, notions et idées à retrouver et traiter plus tard.
+**À traiter** est une extension Chrome pour mettre de côté un lien, un bug, une notion ou une idée et y revenir plus tard. Un titre suffit pour créer une fiche. L’extension utilise HTML, CSS et JavaScript natifs avec Manifest V3.
+
+## Installation dans Chrome
+
+1. Récupère le dossier du projet. Si tu as téléchargé une archive ZIP depuis GitHub, extrais-la.
+2. Ouvre `chrome://extensions` et active le **Mode développeur**.
+3. Clique sur **Charger l’extension non empaquetée** et sélectionne le dossier qui contient `manifest.json`.
+4. Ouvre le menu des extensions et clique sur **À traiter**. Tu peux aussi l’épingler à la barre d’outils.
+
+Après une modification du code, clique sur **Recharger** dans `chrome://extensions`, puis actualise les pages Web déjà ouvertes pour remettre le bouton flottant à jour.
+
+## Prise en main
+
+1. Ouvre le popup, clique sur **Nouvelle fiche**, saisis « Comprendre les webhooks » et clique sur **Enregistrer**. La fiche apparaît dans **À traiter** avec le type **Autre**.
+2. Pour garder une page, ouvre **Nouvelle fiche** sur cette page, clique sur **Capturer cette page**, puis vérifie le titre et le lien avant d’enregistrer.
+3. Pour garder un extrait, sélectionne du texte sur une page Web. Clique sur **+ À traiter** près du texte ou choisis **Ajouter à « À traiter »** dans le menu clic droit. L’extrait est enregistré directement dans la note d’une nouvelle fiche.
+4. Quand tu as terminé, ouvre la fiche avec **Modifier** pour compléter ta note, enregistre, puis clique sur **Marquer comme traitée**. Tu retrouves la fiche dans **Traité**.
+
+## Mettre les captures en pause
+
+Coche **Mettre les captures en pause** dans le popup pour désactiver la capture de l’onglet et masquer les deux raccourcis de sélection. Tu peux toujours consulter, modifier et ajouter manuellement des fiches. Le réglage est conservé dans le profil du navigateur. Décoche la case pour reprendre les captures.
+
+Pour désactiver toute l’extension, utilise son interrupteur dans `chrome://extensions`.
 
 ## Fonctionnalités
 
@@ -23,17 +45,10 @@ Extension Chrome (Manifest V3) permettant de garder un carnet personnel de liens
 | `popup.css` | Mise en page (`400px` de large), thèmes clair et sombre automatiques (`prefers-color-scheme`), badges par type et styles du formulaire et des cartes. |
 | `popup.js` | Logique du popup : chargement/enregistrement, recherche, filtres, édition, changement de statut, suppression et synchronisation via `chrome.storage.onChanged`. |
 | `background.js` | Service worker : création du menu contextuel, réception des messages `save-selection` et mise à jour du badge de l'icône. |
-| `content.js` | Script injecté sur les pages Web pour afficher le bouton flottant `+ À traiter` lors d'une sélection de texte (isolé en Shadow DOM). |
+| `content.js` | Affiche le bouton flottant `+ À traiter` lors d’une sélection de texte, selon le réglage de pause. |
 | `card-storage.js` | Helpers partagés (`cardKeyPrefix`, `isWebLink`, `newCard`, `writeCard`). |
 
-## Installation (mode développeur)
+## Pages compatibles et données
 
-1. Ouvrir `chrome://extensions` dans Chrome (ou `edge://extensions` dans Edge).
-2. Activer le **Mode développeur**.
-3. Cliquer sur **Charger l'extension non empaquetée** et sélectionner le dossier du projet.
-4. En cas de mise à jour, recharger l'extension depuis `chrome://extensions` puis actualiser les onglets Web déjà ouverts pour réinjecter `content.js`.
-
-## Limitations
-
-- Les pages internes du navigateur (`chrome://*`, `edge://*`) et le Chrome Web Store bloquent l'injection des scripts de contenu par sécurité ; la capture de page et la capture de sélection sont limitées aux URL en `http://` et `https://`.
-- Les données étant stockées dans `chrome.storage.local`, elles restent locales au profil du navigateur.
+- La capture de page et la capture de sélection sont limitées aux URL en `http://` et `https://`. Le bouton flottant est indisponible sur les pages où Chrome bloque les scripts de contenu, comme le Chrome Web Store.
+- Les fiches et le réglage de pause sont stockés dans `chrome.storage.local`, dans le profil du navigateur.
