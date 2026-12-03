@@ -3,6 +3,14 @@ importScripts("card-storage.js");
 const selectionMenuId = "save-selection";
 let badgeRevision = 0;
 
+function updateSelectionMenu(paused) {
+  chrome.contextMenus.update(selectionMenuId, { visible: !paused }, () => {
+    if (chrome.runtime.lastError) {
+      console.error("Impossible de mettre à jour le menu de capture.", chrome.runtime.lastError.message);
+    }
+  });
+}
+
 async function updateBadge() {
   const revision = ++badgeRevision;
   try {
@@ -29,6 +37,9 @@ async function updateBadge() {
 }
 
 async function saveSelectionCard({ title, note, link }) {
+  const settings = await chrome.storage.local.get(capturePausedKey);
+  if (settings[capturePausedKey] === true) return false;
+
   const cleanNote = typeof note === "string" ? note.trim() : "";
   const cleanLink = typeof link === "string" ? link.trim() : "";
   if (!cleanNote || !isWebLink(cleanLink)) return false;
@@ -47,11 +58,15 @@ chrome.runtime.onInstalled.addListener(() => {
     id: selectionMenuId,
     title: "Ajouter à « À traiter »",
     contexts: ["selection"],
+    visible: false,
     documentUrlPatterns: ["http://*/*", "https://*/*"]
   }, () => {
     if (chrome.runtime.lastError) {
       console.error("Impossible de créer le menu de capture.", chrome.runtime.lastError.message);
     }
+    chrome.storage.local.get(capturePausedKey)
+      .then(settings => updateSelectionMenu(settings[capturePausedKey] === true))
+      .catch(error => console.error("Impossible de lire la mise en pause.", error));
   });
   updateBadge();
 });
@@ -62,6 +77,9 @@ chrome.runtime.onStartup.addListener(() => {
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName !== "local") return;
+  if (changes[capturePausedKey]) {
+    updateSelectionMenu(changes[capturePausedKey].newValue === true);
+  }
   if (Object.keys(changes).some(key => key.startsWith(cardKeyPrefix))) {
     updateBadge();
   }

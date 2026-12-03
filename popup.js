@@ -3,6 +3,8 @@ const toggleFormButton = document.querySelector("#toggle-form");
 const titleInput = document.querySelector("#title");
 const linkInput = document.querySelector("#link");
 const captureButton = document.querySelector("#capture-page");
+const pauseCapture = document.querySelector("#pause-capture");
+let captureInProgress = false;
 const saveButton = form.querySelector('button[type="submit"]');
 const formTitle = document.querySelector("#form-title");
 const cancelEditButton = document.querySelector("#cancel-edit");
@@ -242,6 +244,9 @@ deleteDialog.addEventListener("close", () => {
 async function loadCards() {
   try {
     const entries = await chrome.storage.local.get(null);
+    pauseCapture.checked = entries[capturePausedKey] === true;
+    pauseCapture.disabled = false;
+    updateCaptureButton();
     for (const [key, card] of Object.entries(entries)) {
       if (key.startsWith(cardKeyPrefix)) cards.set(card.id, card);
     }
@@ -256,6 +261,10 @@ async function loadCards() {
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName !== "local") return;
+  if (changes[capturePausedKey]) {
+    pauseCapture.checked = changes[capturePausedKey].newValue === true;
+    updateCaptureButton();
+  }
   let changed = false;
   for (const [key, { newValue }] of Object.entries(changes)) {
     if (!key.startsWith(cardKeyPrefix)) continue;
@@ -271,11 +280,34 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 });
 
 form.addEventListener("input", clearValidation);
+
+function updateCaptureButton() {
+  captureButton.disabled = captureInProgress || pauseCapture.checked;
+}
+
+pauseCapture.addEventListener("change", async () => {
+  const paused = pauseCapture.checked;
+  pauseCapture.disabled = true;
+  updateCaptureButton();
+  try {
+    await chrome.storage.local.set({ [capturePausedKey]: paused });
+    feedback.textContent = paused ? "Captures en pause." : "Captures réactivées.";
+  } catch {
+    pauseCapture.checked = !paused;
+    feedback.textContent = "Impossible de modifier la mise en pause. Réessaie.";
+  } finally {
+    pauseCapture.disabled = false;
+    updateCaptureButton();
+  }
+});
+
 captureButton.addEventListener("click", async () => {
-  captureButton.disabled = true;
+  if (pauseCapture.checked || captureInProgress) return;
+  captureInProgress = true;
+  updateCaptureButton();
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (editingId !== null) return;
+    if (editingId !== null || pauseCapture.checked) return;
     if (!isWebLink(tab?.url)) {
       feedback.textContent = "Ouvre une page Web en HTTP ou HTTPS pour la capturer.";
       return;
@@ -288,7 +320,8 @@ captureButton.addEventListener("click", async () => {
   } catch {
     feedback.textContent = "Impossible de capturer la page. Réessaie.";
   } finally {
-    captureButton.disabled = false;
+    captureInProgress = false;
+    updateCaptureButton();
   }
 });
 

@@ -274,6 +274,18 @@ button:disabled {
 }
 
 /* GitHub Primer Flash banner */
+.capture-setting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.capture-setting input {
+  width: auto;
+  margin: 0;
+}
+
 .feedback {
   margin: 0;
   padding: 8px 12px;

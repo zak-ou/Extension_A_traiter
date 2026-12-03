@@ -1,4 +1,5 @@
 const cardKeyPrefix = "card:";
+const capturePausedKey = "capturePaused";
 
 function isWebLink(value) {
   if (!URL.canParse(value)) return false;

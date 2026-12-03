@@ -22,12 +22,17 @@
       </button>
     </header>
 
+    <label class="capture-setting">
+      <input id="pause-capture" type="checkbox" disabled>
+      Mettre les captures en pause
+    </label>
+
     <p class="feedback" role="status"></p>
 
     <form id="card-form" aria-labelledby="form-title" hidden>
       <div class="form-header">
         <h2 id="form-title">Nouvelle fiche</h2>
-        <button id="capture-page" class="btn-ghost" type="button">Capturer cette page</button>
+        <button id="capture-page" class="btn-ghost" type="button" disabled>Capturer cette page</button>
       </div>
 
       <div class="field">

@@ -8,8 +8,23 @@
   let labelSpan = null;
   let currentText = "";
   let isBusy = false;
+  let capturesPaused = true;
+  let pauseChanged = false;
   let hideTimer = null;
   let showTimer = null;
+
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName !== "local" || !changes[capturePausedKey]) return;
+    pauseChanged = true;
+    capturesPaused = changes[capturePausedKey].newValue === true;
+    if (capturesPaused) hidePill();
+  });
+
+  chrome.storage.local.get(capturePausedKey).then(settings => {
+    if (!pauseChanged) capturesPaused = settings[capturePausedKey] === true;
+  }).catch(() => {
+    // Keep the shortcut hidden if the extension is unavailable.
+  });
 
   function ensureUI() {
     if (host) return;
@@ -159,7 +174,7 @@
   }
 
   function showPillForSelection() {
-    if (isBusy) return;
+    if (capturesPaused || isBusy) return;
 
     const selection = window.getSelection();
     if (!selection || selection.isCollapsed) {
@@ -220,7 +235,7 @@
   async function handleSaveClick(event) {
     event.preventDefault();
     event.stopPropagation();
-    if (isBusy || !currentText) return;
+    if (capturesPaused || isBusy || !currentText) return;
 
     isBusy = true;
     button.disabled = true;
@@ -233,6 +248,7 @@
         note: currentText,
         link: window.location.href
       });
+      if (capturesPaused) return;
 
       if (response?.ok) {
         button.classList.add("saved");
@@ -242,6 +258,7 @@
         labelSpan.textContent = "Impossible";
       }
     } catch {
+      if (capturesPaused) return;
       button.classList.add("error");
       labelSpan.textContent = "Rechargez la page";
     }
@@ -252,7 +269,7 @@
   }
 
   function scheduleSelectionCheck() {
-    if (isBusy) return;
+    if (capturesPaused || isBusy) return;
     if (showTimer) clearTimeout(showTimer);
     showTimer = setTimeout(showPillForSelection, 15);
   }
